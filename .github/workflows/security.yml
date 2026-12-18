@@ -1,0 +1,45 @@
+name: Security & Scorecard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sec-ci:
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+    uses: The-Key-Holders/.github/.github/workflows/reusable-sec-ci.yml@d67bef5be005a3d7e4e0fca33719bc7d95c4875a # main
+    with:
+      public-repo: true
+
+  codeql:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: The-Key-Holders/.github/.github/workflows/reusable-codeql.yml@d67bef5be005a3d7e4e0fca33719bc7d95c4875a # main
+    with:
+      language: python
+
+  scorecard:
+    if: github.event_name != 'pull_request'
+    permissions:
+      security-events: write
+      id-token: write
+      contents: read
+      actions: read
+      checks: read
+      issues: read
+      pull-requests: read
+      statuses: read
+    uses: The-Key-Holders/.github/.github/workflows/reusable-scorecard.yml@d67bef5be005a3d7e4e0fca33719bc7d95c4875a # main
